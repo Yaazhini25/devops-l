@@ -1,0 +1,48 @@
+COMMANDS (SUPER IMPORTANT)
+🔹 Install Ansible
+sudo apt update
+sudo apt install -y ansible
+ansible --version
+🔹 Setup SSH
+ssh-keygen -t rsa
+ssh-copy-id user@IP
+🔹 Create Project Folder
+mkdir -p ~/ansible-setup
+cd ~/ansible-setup
+🔹 Inventory File
+nano inventory.ini
+[webservers]
+10.10.17.4 ansible_user=akshara
+🔹 Test Connection
+ansible all -i inventory.ini -m ping
+
+👉 Output: pong
+
+🔹 Create Role
+ansible-galaxy init my_web_role
+🔹 Edit Role Task
+cd my_web_role/tasks
+nano main.yml
+- name: Install Apache
+  apt:
+    name: apache2
+    state: present
+    update_cache: yes
+
+- name: Start Apache
+  service:
+    name: apache2
+    state: started
+    enabled: yes
+🔹 Create Playbook
+nano site.yml
+- name: Configure web server
+  hosts: webservers
+  become: true
+  roles:
+    - my_web_role
+🔹 Run Playbook
+ansible-playbook -i inventory.ini site.yml -K
+🔹 Verify
+sudo systemctl status apache2
+apache2 -v 
